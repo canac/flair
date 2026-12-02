@@ -10,7 +10,18 @@
       "binding": "DB",
       "database_name": "flair",
       "database_id": "7a97b37f-3a08-4703-bce8-3c8db7009669",
+      "preview_database_id": "e1e7fbd8-f52e-4aac-854a-aa694958bf3a",
       "migrations_dir": "./db/migrations",
     },
   ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "flair-preview",
+        "database_id": "e1e7fbd8-f52e-4aac-854a-aa694958bf3a",
+        "migrations_dir": "./db/migrations",
+      },
+    ],
+  },
 }
