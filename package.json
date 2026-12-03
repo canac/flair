@@ -13,11 +13,10 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "db:migrate:preview": "wrangler d1 migrations apply DB --remote --preview",
     "types": "wrangler types",
-    "types:check": "wrangler types --check",
+    "types:check": "wrangler types --check && tsc --noEmit",
     "fmt": "oxfmt --write .",
     "fmt:check": "oxfmt --check .",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
