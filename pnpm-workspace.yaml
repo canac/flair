@@ -8,4 +8,5 @@ lockfile:
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@canac/*"
+  - "@cloudflare/vite-plugin@1.72.1"
 minimumReleaseAgeExcludePrune: true
