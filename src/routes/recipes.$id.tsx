@@ -21,7 +21,7 @@ function parseList(value: string | null): string[] {
   return value
     .split("\n")
     .map((line) => line.trim())
-    .filter((line) => line);
+    .filter(Boolean);
 }
 
 function RecipePage() {

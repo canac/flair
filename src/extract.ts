@@ -36,15 +36,17 @@ function* extractRecipeNodes(node: unknown): Generator<Record<string, unknown>> 
 
 function decodeEntities(text: string): string {
   return text
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&#(\d+);/g, (_, codePoint: string) => String.fromCodePoint(Number(codePoint)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, codePoint: string) =>
-      String.fromCodePoint(parseInt(codePoint, 16)),
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&apos;", "'")
+    .replaceAll("&nbsp;", " ")
+    .replaceAll("&amp;", "&")
+    .replaceAll(/&#(?<code>\d+);/g, (_, codePoint: string) =>
+      String.fromCodePoint(Number(codePoint)),
+    )
+    .replaceAll(/&#x(?<code>[0-9a-f]+);/gi, (_, codePoint: string) =>
+      String.fromCodePoint(Number.parseInt(codePoint, 16)),
     );
 }
 
@@ -99,6 +101,8 @@ export function extractRecipeData(html: string): RecipeStructuredData {
   /* oxlint-enable typescript/prefer-nullish-coalescing */
   const imageUrl = doc.find('meta[property="og:image"]')?.getAttr("content") ?? null;
 
+  // Spreads a generator into an array, not elements of the mapped array
+  // oxlint-disable-next-line oxc/no-map-spread
   const nodes = doc.all('script[type="application/ld+json"]').flatMap((element) => {
     if (!element.text.trim()) {
       return [];
@@ -114,9 +118,13 @@ export function extractRecipeData(html: string): RecipeStructuredData {
 
   const recipe = nodes[0];
   const ingredients = Array.isArray(recipe?.recipeIngredient)
-    ? recipe.recipeIngredient.filter((item) => typeof item === "string").map(decodeEntities)
+    ? recipe.recipeIngredient
+        .filter((item) => typeof item === "string")
+        .map((item) => decodeEntities(item))
     : [];
-  const instructions = parseInstructions(recipe?.recipeInstructions).map(decodeEntities);
+  const instructions = parseInstructions(recipe?.recipeInstructions).map((item) =>
+    decodeEntities(item),
+  );
 
   return { name, description, imageUrl, ingredients, instructions };
 }

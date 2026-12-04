@@ -11,6 +11,8 @@ export const Route = createFileRoute("/refresh")({
         );
 
         const results: string[] = [];
+        // One at a time to avoid hitting every recipe site at once
+        /* oxlint-disable no-await-in-loop */
         for (const { id, url } of recipes) {
           try {
             const { name, description, imageUrl, ingredients, instructions } =
@@ -37,6 +39,7 @@ export const Route = createFileRoute("/refresh")({
             }
           }
         }
+        /* oxlint-enable no-await-in-loop */
 
         return new Response(results.join("\n"), {
           headers: { "Content-Type": "text/plain; charset=utf-8" },
