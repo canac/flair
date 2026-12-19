@@ -51,15 +51,15 @@ function RecipePage() {
           )}
         </h1>
         <div className="recipe-toolbar-actions">
-          {!recipe.url && (
-            <Link
-              to="/recipes/$id/edit"
-              params={{ id: String(recipe.id) }}
-              className="btn-secondary"
-            >
-              Edit
-            </Link>
-          )}
+          <Link
+            to="/recipes/$id/edit"
+            params={{ id: String(recipe.id) }}
+            className="icon-button"
+            aria-label="Edit recipe"
+            title="Edit recipe"
+          >
+            <span className="edit-icon" />
+          </Link>
           <form
             action={async () => {
               setOptimisticPinned(!pinned);
@@ -69,7 +69,7 @@ function RecipePage() {
           >
             <button
               type="submit"
-              className="pin-button"
+              className="icon-button"
               aria-label={pinned ? "Unpin recipe" : "Pin recipe"}
               title={pinned ? "Unpin recipe" : "Pin recipe"}
             >

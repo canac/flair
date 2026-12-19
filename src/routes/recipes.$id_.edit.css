@@ -1,0 +1,33 @@
+.edit-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  & h1 {
+    margin: 0;
+  }
+}
+
+.refresh-icon {
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  mask: url(./refresh.svg) center / contain no-repeat;
+}
+
+.refresh-icon.spinning {
+  animation: refresh-spin 0.7s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.refresh-error {
+  margin-bottom: 1rem;
+  color: var(--theme-danger);
+}

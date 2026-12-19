@@ -67,6 +67,18 @@ async function findRecipeIdByUrl(url: string): Promise<number | null> {
   return existing?.id ?? null;
 }
 
+async function scrapeDraft(url: string): Promise<RecipeDraft> {
+  const { name, description, imageUrl, ingredients, instructions } = await fetchRecipeData(url);
+  return {
+    url,
+    name: name ?? "",
+    description: description ?? "",
+    imageUrl: imageUrl ?? "",
+    ingredients: ingredients.join("\n"),
+    instructions: instructions.join("\n"),
+  };
+}
+
 /**
  * Scrape the recipe at a URL without saving it, or return the id of the recipe already saved with
  * that URL
@@ -79,18 +91,15 @@ export const importRecipe = createServerFn({ method: "POST" })
       return { existingId };
     }
 
-    const { name, description, imageUrl, ingredients, instructions } = await fetchRecipeData(url);
-    return {
-      draft: {
-        url,
-        name: name ?? "",
-        description: description ?? "",
-        imageUrl: imageUrl ?? "",
-        ingredients: ingredients.join("\n"),
-        instructions: instructions.join("\n"),
-      },
-    };
+    return { draft: await scrapeDraft(url) };
   });
+
+/**
+ * Scrape the recipe at a URL without saving it, even if a recipe with that URL is already saved
+ */
+export const scrapeRecipe = createServerFn({ method: "POST" })
+  .validator((url: string) => sanitizeUrl(url))
+  .handler(({ data: url }) => scrapeDraft(url));
 
 /**
  * Save a recipe, or find the existing one with the same URL, and return its id
@@ -117,25 +126,20 @@ export const createRecipe = createServerFn({ method: "POST" })
     return meta.last_row_id;
   });
 
-/**
- * Update a recipe's form fields. Only recipes without a URL can be edited, because refreshing
- * would overwrite edits to imported recipes.
- */
 export const updateRecipe = createServerFn({ method: "POST" })
-  .validator((input: { id: number; fields: RecipeFields }) => ({
+  .validator((input: { id: number; fields: RecipeFields; imageUrl: string }) => ({
     id: input.id,
     ...normalizeFields(input.fields),
+    // oxlint-disable-next-line typescript/prefer-nullish-coalescing
+    imageUrl: input.imageUrl.trim() || null,
   }))
-  .handler(async ({ data: { id, name, description, ingredients, instructions } }) => {
-    const { meta } = await db
+  .handler(async ({ data: { id, name, description, imageUrl, ingredients, instructions } }) => {
+    await db
       .prepare(
-        "UPDATE recipes SET name = ?, description = ?, ingredients = ?, instructions = ? WHERE id = ? AND url IS NULL",
+        "UPDATE recipes SET name = ?, description = ?, image_url = ?, ingredients = ?, instructions = ? WHERE id = ?",
       )
-      .bind(name, description, ingredients, instructions, id)
+      .bind(name, description, imageUrl, ingredients, instructions, id)
       .run();
-    if (meta.changes === 0) {
-      throw new Error("Only recipes without a URL can be edited");
-    }
   });
 
 export const togglePin = createServerFn({ method: "POST" })
