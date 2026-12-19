@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useOptimistic, useRef } from "react";
 import AdjustmentsEditor from "@/components/AdjustmentsEditor/AdjustmentsEditor.tsx";
 import SubmitButton from "@/components/SubmitButton/SubmitButton.tsx";
@@ -50,22 +50,33 @@ function RecipePage() {
             recipe.name
           )}
         </h1>
-        <form
-          action={async () => {
-            setOptimisticPinned(!pinned);
-            await togglePin({ data: recipe.id });
-            await router.invalidate();
-          }}
-        >
-          <button
-            type="submit"
-            className="pin-button"
-            aria-label={pinned ? "Unpin recipe" : "Pin recipe"}
-            title={pinned ? "Unpin recipe" : "Pin recipe"}
+        <div className="recipe-toolbar-actions">
+          {!recipe.url && (
+            <Link
+              to="/recipes/$id/edit"
+              params={{ id: String(recipe.id) }}
+              className="btn-secondary"
+            >
+              Edit
+            </Link>
+          )}
+          <form
+            action={async () => {
+              setOptimisticPinned(!pinned);
+              await togglePin({ data: recipe.id });
+              await router.invalidate();
+            }}
           >
-            <span className={`pin-icon ${pinned ? "filled" : ""}`} />
-          </button>
-        </form>
+            <button
+              type="submit"
+              className="pin-button"
+              aria-label={pinned ? "Unpin recipe" : "Pin recipe"}
+              title={pinned ? "Unpin recipe" : "Pin recipe"}
+            >
+              <span className={`pin-icon ${pinned ? "filled" : ""}`} />
+            </button>
+          </form>
+        </div>
       </div>
       {recipe.image_url &&
         (recipe.url ? (

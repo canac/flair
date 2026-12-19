@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { startTransition, useRef, useState } from "react";
 import { requestFormReset } from "react-dom";
+import RecipeForm from "@/components/RecipeForm/RecipeForm.tsx";
 import SubmitButton from "@/components/SubmitButton/SubmitButton.tsx";
 import { createRecipe, importRecipe, type RecipeDraft } from "@/recipes.ts";
 import newRecipeCss from "./recipes.new.css?url";
@@ -70,61 +71,22 @@ function NewRecipe() {
         )}
         {importError && <p className="import-message import-error">{importError}</p>}
       </form>
-      <form
+      <RecipeForm
         ref={recipeForm}
-        action={async (form) => {
-          const field = (name: string) => {
-            const value = form.get(name);
-            return typeof value === "string" ? value : "";
-          };
+        defaults={draft}
+        imageUrl={draft?.imageUrl}
+        onSave={async (fields) => {
           const id = await createRecipe({
-            data: {
-              url,
-              name: field("name"),
-              description: field("description"),
-              imageUrl: draft?.imageUrl ?? "",
-              ingredients: field("ingredients"),
-              instructions: field("instructions"),
-            },
+            data: { ...fields, url, imageUrl: draft?.imageUrl ?? "" },
           });
           await navigate({ to: "/recipes/$id", params: { id: String(id) } });
         }}
-        className="recipe-form"
-      >
-        <label>
-          Name
-          <input name="name" required defaultValue={draft?.name} />
-        </label>
-        <label>
-          Description
-          <textarea name="description" rows={3} defaultValue={draft?.description} />
-        </label>
-        {draft?.imageUrl && <img src={draft.imageUrl} alt="" className="recipe-preview-image" />}
-        <label>
-          Ingredients
-          <textarea
-            name="ingredients"
-            rows={8}
-            placeholder="One per line"
-            defaultValue={draft?.ingredients}
-          />
-        </label>
-        <label>
-          Instructions
-          <textarea
-            name="instructions"
-            rows={8}
-            placeholder="One per line"
-            defaultValue={draft?.instructions}
-          />
-        </label>
-        <div className="recipe-form-actions">
-          <SubmitButton className="btn-primary">Save</SubmitButton>
+        cancel={
           <Link to="/" className="btn-secondary">
             Cancel
           </Link>
-        </div>
-      </form>
+        }
+      />
     </div>
   );
 }

@@ -10,6 +10,16 @@
   }
 }
 
+.recipe-toolbar-actions {
+  display: flex;
+  gap: 0.5rem;
+
+  /* Match the pin button's height */
+  & .btn-secondary {
+    padding-block: 0;
+  }
+}
+
 .pin-button {
   display: flex;
   align-items: center;

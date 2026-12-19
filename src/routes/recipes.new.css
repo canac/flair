@@ -1,11 +1,7 @@
-.import-form,
-.recipe-form {
+.import-form {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
-
-.import-form {
   margin-bottom: 1.5rem;
 }
 
@@ -26,31 +22,4 @@
 
 .import-error {
   color: var(--theme-danger);
-}
-
-.recipe-form {
-  gap: 1rem;
-
-  & label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  & textarea {
-    font-family: inherit;
-    resize: vertical;
-  }
-}
-
-.recipe-preview-image {
-  width: 100%;
-  max-height: 420px;
-  object-fit: cover;
-  border-radius: var(--radius-lg);
-}
-
-.recipe-form-actions {
-  display: flex;
-  gap: 0.5rem;
 }

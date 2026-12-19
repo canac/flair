@@ -30,13 +30,33 @@ export const getRecipe = createServerFn()
     return { ...recipe, pinned: Boolean(recipe.pinned) };
   });
 
-export interface RecipeDraft {
-  url: string;
+/** The fields a person can type into the recipe form */
+export interface RecipeFields {
   name: string;
   description: string;
-  imageUrl: string;
   ingredients: string;
   instructions: string;
+}
+
+export interface RecipeDraft extends RecipeFields {
+  url: string;
+  imageUrl: string;
+}
+
+function normalizeFields(fields: RecipeFields) {
+  const name = fields.name.trim();
+  if (!name) {
+    throw new Error("Recipe name is required");
+  }
+
+  /* oxlint-disable typescript/prefer-nullish-coalescing */
+  return {
+    name,
+    description: fields.description.trim() || null,
+    ingredients: fields.ingredients.trim() || null,
+    instructions: fields.instructions.trim() || null,
+  };
+  /* oxlint-enable typescript/prefer-nullish-coalescing */
 }
 
 async function findRecipeIdByUrl(url: string): Promise<number | null> {
@@ -76,23 +96,12 @@ export const importRecipe = createServerFn({ method: "POST" })
  * Save a recipe, or find the existing one with the same URL, and return its id
  */
 export const createRecipe = createServerFn({ method: "POST" })
-  .validator((draft: RecipeDraft) => {
-    const name = draft.name.trim();
-    if (!name) {
-      throw new Error("Recipe name is required");
-    }
-
-    /* oxlint-disable typescript/prefer-nullish-coalescing */
-    return {
-      url: draft.url.trim() ? sanitizeUrl(draft.url.trim()) : null,
-      name,
-      description: draft.description.trim() || null,
-      imageUrl: draft.imageUrl.trim() || null,
-      ingredients: draft.ingredients.trim() || null,
-      instructions: draft.instructions.trim() || null,
-    };
-    /* oxlint-enable typescript/prefer-nullish-coalescing */
-  })
+  .validator((draft: RecipeDraft) => ({
+    ...normalizeFields(draft),
+    url: draft.url.trim() ? sanitizeUrl(draft.url.trim()) : null,
+    // oxlint-disable-next-line typescript/prefer-nullish-coalescing
+    imageUrl: draft.imageUrl.trim() || null,
+  }))
   .handler(async ({ data: { url, name, description, imageUrl, ingredients, instructions } }) => {
     const existingId = url === null ? null : await findRecipeIdByUrl(url);
     if (existingId !== null) {
@@ -106,6 +115,27 @@ export const createRecipe = createServerFn({ method: "POST" })
       .bind(url, name, description, imageUrl, ingredients, instructions)
       .run();
     return meta.last_row_id;
+  });
+
+/**
+ * Update a recipe's form fields. Only recipes without a URL can be edited, because refreshing
+ * would overwrite edits to imported recipes.
+ */
+export const updateRecipe = createServerFn({ method: "POST" })
+  .validator((input: { id: number; fields: RecipeFields }) => ({
+    id: input.id,
+    ...normalizeFields(input.fields),
+  }))
+  .handler(async ({ data: { id, name, description, ingredients, instructions } }) => {
+    const { meta } = await db
+      .prepare(
+        "UPDATE recipes SET name = ?, description = ?, ingredients = ?, instructions = ? WHERE id = ? AND url IS NULL",
+      )
+      .bind(name, description, ingredients, instructions, id)
+      .run();
+    if (meta.changes === 0) {
+      throw new Error("Only recipes without a URL can be edited");
+    }
   });
 
 export const togglePin = createServerFn({ method: "POST" })

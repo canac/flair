@@ -1,0 +1,28 @@
+.recipe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  & label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  & textarea {
+    font-family: inherit;
+    resize: vertical;
+  }
+}
+
+.recipe-preview-image {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+.recipe-form-actions {
+  display: flex;
+  gap: 0.5rem;
+}
