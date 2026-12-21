@@ -58,8 +58,14 @@ export default function AdjustmentsEditor({ recipeId, adjustments }: Adjustments
       <link rel="stylesheet" href={adjustmentsEditorCss} precedence="default" />
       <div className="adjustments-header">
         <h2>Adjustments</h2>
-        <button type="button" onClick={() => setEditing(true)} className="btn-secondary">
-          Edit
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="icon-button"
+          aria-label="Edit adjustments"
+          title="Edit adjustments"
+        >
+          <span className="edit-icon" />
         </button>
       </div>
       {adjustmentLines.length > 0 ? (

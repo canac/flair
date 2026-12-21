@@ -8,11 +8,16 @@
   & h1 {
     margin: 0;
   }
+
+  & .icon-button {
+    flex-shrink: 0;
+  }
 }
 
-.recipe-toolbar-actions {
+.recipe-title {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .pin-icon {
@@ -24,13 +29,6 @@
 
 .pin-icon.filled {
   mask-image: url(./pin-filled.svg);
-}
-
-.edit-icon {
-  width: 20px;
-  height: 20px;
-  background-color: currentColor;
-  mask: url(./pencil.svg) center / contain no-repeat;
 }
 
 .recipe-title-link {

@@ -36,21 +36,21 @@ function RecipePage() {
   return (
     <div className="page page-narrow">
       <div className="recipe-toolbar">
-        <h1 style={{ viewTransitionName: `vt-title-${recipe.id}` }}>
-          {recipe.url ? (
-            <a
-              href={recipe.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="recipe-title-link"
-            >
-              {recipe.name ?? recipe.url}
-            </a>
-          ) : (
-            recipe.name
-          )}
-        </h1>
-        <div className="recipe-toolbar-actions">
+        <div className="recipe-title">
+          <h1 style={{ viewTransitionName: `vt-title-${recipe.id}` }}>
+            {recipe.url ? (
+              <a
+                href={recipe.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="recipe-title-link"
+              >
+                {recipe.name ?? recipe.url}
+              </a>
+            ) : (
+              recipe.name
+            )}
+          </h1>
           <Link
             to="/recipes/$id/edit"
             params={{ id: String(recipe.id) }}
@@ -60,23 +60,23 @@ function RecipePage() {
           >
             <span className="edit-icon" />
           </Link>
-          <form
-            action={async () => {
-              setOptimisticPinned(!pinned);
-              await togglePin({ data: recipe.id });
-              await router.invalidate();
-            }}
-          >
-            <button
-              type="submit"
-              className="icon-button"
-              aria-label={pinned ? "Unpin recipe" : "Pin recipe"}
-              title={pinned ? "Unpin recipe" : "Pin recipe"}
-            >
-              <span className={`pin-icon ${pinned ? "filled" : ""}`} />
-            </button>
-          </form>
         </div>
+        <form
+          action={async () => {
+            setOptimisticPinned(!pinned);
+            await togglePin({ data: recipe.id });
+            await router.invalidate();
+          }}
+        >
+          <button
+            type="submit"
+            className="icon-button"
+            aria-label={pinned ? "Unpin recipe" : "Pin recipe"}
+            title={pinned ? "Unpin recipe" : "Pin recipe"}
+          >
+            <span className={`pin-icon ${pinned ? "filled" : ""}`} />
+          </button>
+        </form>
       </div>
       {recipe.image_url &&
         (recipe.url ? (
