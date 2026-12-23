@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Replace the local database with a copy of prod"
+
+set -euo pipefail
+
+dump=$(mktemp)
+trap 'rm -f "$dump"' EXIT
+
+pnpm exec wrangler d1 export DB --remote --skip-confirmation --output "$dump"
+rm -rf .wrangler/state/v3/d1/miniflare-D1DatabaseObject
+pnpm exec wrangler d1 execute DB --local --yes --file "$dump"
